@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#587784">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="紙スタンプを正方形のRUROBAHN記録カードにしてPNG保存できるツール">
+  <title>スタンプ記録工房</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand-mark" aria-hidden="true">R</div>
+    <div>
+      <p class="eyebrow">RUROBAHN COLLECTION TOOL</p>
+      <h1>スタンプ記録工房</h1>
+      <p class="lead">紙スタンプの記録を、正方形のカードに。</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="preview-panel" aria-labelledby="preview-title">
+      <div class="section-heading">
+        <div>
+          <p class="step-label">PREVIEW</p>
+          <h2 id="preview-title">完成イメージ</h2>
+        </div>
+        <span class="size-chip">1080 × 1080</span>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="cardCanvas" width="1080" height="1080" aria-label="スタンプ記録カードのプレビュー"></canvas>
+      </div>
+      <p class="preview-hint" id="dragHint">画像を追加すると、プレビュー上で指で移動できます。</p>
+    </section>
+
+    <section class="editor-panel" aria-labelledby="editor-title">
+      <div class="section-heading">
+        <div>
+          <p class="step-label">EDIT</p>
+          <h2 id="editor-title">記録内容</h2>
+        </div>
+        <button class="text-button" type="button" id="resetButton">入力をリセット</button>
+      </div>
+
+      <div class="form-stack">
+        <fieldset class="field-card">
+          <legend>スタンプの種類</legend>
+          <div class="segmented" role="radiogroup" aria-label="スタンプの種類">
+            <label><input type="radio" name="category" value="station" checked><span>駅</span></label>
+            <label><input type="radio" name="category" value="facility"><span>施設・観光地</span></label>
+            <label><input type="radio" name="category" value="event"><span>イベント</span></label>
+            <label><input type="radio" name="category" value="other"><span>その他</span></label>
+          </div>
+        </fieldset>
+
+        <div class="two-columns">
+          <label class="field-card input-field">
+            <span id="primaryLabel">駅名</span>
+            <input id="primaryInput" type="text" placeholder="例：津田沼駅" maxlength="32">
+          </label>
+          <label class="field-card input-field">
+            <span id="secondaryLabel">路線</span>
+            <input id="secondaryInput" type="text" placeholder="例：総武線" maxlength="32">
+          </label>
+        </div>
+
+        <label class="field-card input-field">
+          <span>採取日</span>
+          <input id="dateInput" type="date">
+        </label>
+
+        <fieldset class="field-card">
+          <legend>設置場所</legend>
+          <div class="location-options" id="locationOptions"></div>
+          <label class="nested-field">
+            <span>具体的な場所</span>
+            <input id="locationDetailInput" type="text" placeholder="例：改札外右側の柱" maxlength="54">
+          </label>
+        </fieldset>
+
+        <label class="field-card input-field">
+          <span>ひとことメモ <small>任意</small></span>
+          <textarea id="memoInput" rows="3" placeholder="その日の思い出や、スタンプの特徴など" maxlength="110"></textarea>
+          <span class="counter"><b id="memoCount">0</b> / 110</span>
+        </label>
+
+        <fieldset class="field-card image-editor">
+          <legend>スタンプ画像</legend>
+          <label class="upload-button" for="imageInput">
+            <span class="upload-icon" aria-hidden="true">＋</span>
+            <span id="uploadLabel">画像を選ぶ</span>
+          </label>
+          <input id="imageInput" type="file" accept="image/*" hidden>
+
+          <div class="image-controls" id="imageControls" hidden>
+            <div class="control-row">
+              <label for="zoomRange">大きさ</label>
+              <input id="zoomRange" type="range" min="20" max="300" value="100">
+              <output id="zoomOutput">100%</output>
+            </div>
+            <div class="control-row">
+              <label for="rotationRange">回転</label>
+              <input id="rotationRange" type="range" min="-180" max="180" value="0">
+              <output id="rotationOutput">0°</output>
+            </div>
+            <div class="button-row">
+              <button class="secondary-button" type="button" id="fitButton">画像を中央に戻す</button>
+              <button class="secondary-button danger" type="button" id="removeImageButton">画像を外す</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="field-card transparency-card">
+          <div class="toggle-line">
+            <div>
+              <legend>白背景を透過</legend>
+              <p>白い紙を消して、インク部分だけをなじませます。</p>
+            </div>
+            <label class="switch">
+              <input id="transparencyToggle" type="checkbox" checked>
+              <span aria-hidden="true"></span>
+              <span class="sr-only">白背景を透過する</span>
+            </label>
+          </div>
+          <div class="control-row" id="thresholdControl">
+            <label for="thresholdRange">透過の強さ</label>
+            <input id="thresholdRange" type="range" min="0" max="100" value="55">
+            <output id="thresholdOutput">55</output>
+          </div>
+          <p class="control-note">薄い色まで消える場合は、強さを下げてください。</p>
+        </fieldset>
+      </div>
+    </section>
+  </main>
+
+  <div class="action-bar">
+    <button class="primary-button" id="saveButton" type="button">画像を保存・共有</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
